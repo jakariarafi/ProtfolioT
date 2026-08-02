@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Home, User, Cpu, Briefcase, Trophy, MessageSquare, Mail, FileText } from "lucide-react";
 
 export default function Navbar() {
   const [activeTab, setActiveTab] = useState(0);
+  const isClickScrolling = useRef(false);
 
   const navItems = [
     { name: "Home", icon: Home, href: "#home" },
@@ -17,9 +18,12 @@ export default function Navbar() {
     { name: "Contact", icon: Mail, href: "#contact" },
   ];
 
-  // পেজ স্ক্রোল করার সাথে সাথে স্বয়ংক্রিয়ভাবে activeTab আপডেট করার জন্য
+  // পেজ স্ক্রোল করার সাথে সাথে activeTab আপডেট করার জন্য
   useEffect(() => {
     const handleScroll = () => {
+      // যদি ইউজার লিঙ্কে ক্লিক করে থাকে, তবে স্ক্রল ইভেন্ট দিয়ে ট্যাব চেঞ্জ হওয়া ব্লক থাকবে
+      if (isClickScrolling.current) return;
+
       const sections = navItems.map((item) => document.getElementById(item.href.replace("#", "")));
       const scrollPosition = window.scrollY + window.innerHeight / 3;
 
@@ -41,16 +45,21 @@ export default function Navbar() {
   const handleScrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string, index: number) => {
     e.preventDefault();
     setActiveTab(index);
+    isClickScrolling.current = true; // লক অন করা হলো
+
     const targetId = href.replace("#", "");
     const targetElement = document.getElementById(targetId);
 
     if (targetElement) {
+      targetElement.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+      // স্ক্রল পুরোপুরি শেষ হতে আনুমানিক ৮০০ মিলিভেকেন্ড সময় ধরে লক বজায় রাখা হবে
       setTimeout(() => {
-        targetElement.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 100);
+        isClickScrolling.current = false;
+      }, 800);
     }
   };
 
